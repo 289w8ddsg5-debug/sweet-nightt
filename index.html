@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi cậu... ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(to bottom, #000000 0%, #041d44 50%, #0a407a 100%);
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden; color: white; font-family: 'Arial', sans-serif;
+        }
+
+        /* 1. MÀN HÌNH CHỜ */
+        #surprise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #050a14; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: 1.5s ease; cursor: pointer;
+        }
+        .gift-box { font-size: 80px; animation: bounce 1.5s infinite; }
+
+        /* 2. TRANG CHÍNH */
+        .night-sky { position: relative; width: 100%; max-width: 600px; height: 500px; text-align: center; }
+        
+        /* Mặt trăng */
+        .crescent-moon {
+            position: absolute; top: 50px; right: 10%; width: 80px; height: 80px;
+            border-radius: 50%; box-shadow: 15px 10px 0 0 white;
+            transform: rotate(-15deg); filter: drop-shadow(0 0 20px white);
+            cursor: pointer; transition: 0.3s; z-index: 10;
+        }
+
+        /* Chữ hướng dẫn "Bấm vào đây" - ĐÃ DỊCH SANG PHẢI */
+        .click-me {
+            position: absolute; width: 150px; 
+            right: -130px; top: 20px; /* Chỉnh tọa độ sang bên phải trăng */
+            font-family: 'Dancing Script', cursive; font-size: 20px; color: #fff9c4;
+            animation: flash 1.5s infinite; pointer-events: none;
+        }
+
+        /* Dây treo sao */
+        .hanging-stars { position: absolute; top: 0; width: 100%; }
+        .wire { position: absolute; width: 1px; background: rgba(255, 255, 255, 0.3); top: 0; animation: swing 3s ease-in-out infinite alternate; transform-origin: top; }
+        .star-icon { position: absolute; bottom: -10px; left: -10px; font-size: 22px; color: #fff9c4; }
+        .w-1 { left: 15%; height: 120px; } .w-2 { left: 30%; height: 200px; }
+        .w-3 { left: 50%; height: 80px; } .w-4 { left: 70%; height: 150px; } .w-5 { left: 85%; height: 180px; }
+
+        /* Mưa sao rơi ★ */
+        .star-rain {
+            position: fixed; color: #fff9c4; font-size: 12px; pointer-events: none; z-index: -1;
+            animation: starFall linear forwards;
+        }
+
+        @keyframes starFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes flash { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        /* Chữ lời chúc */
+        .message { margin-top: 150px; opacity: 0; transition: 2s; padding: 0 20px; }
+        .good-night { font-family: 'Pacifico', cursive; font-size: 60px; margin-bottom: 20px; }
+        #wish-text { font-family: 'Dancing Script', cursive; font-size: 28px; min-height: 80px; transition: 0.5s; }
+
+        /* NÚT PHÁT NHẠC - ĐÃ CHỈNH TO HƠN */
+        #music-btn { 
+            position: fixed; bottom: 30px; right: 30px; 
+            padding: 15px 30px; /* Tăng padding để nút to ra */
+            font-size: 18px;    /* Tăng cỡ chữ bên trong nút */
+            font-weight: bold;
+            background: rgba(255,255,255,0.2); 
+            border: 2px solid white; 
+            color: white; border-radius: 30px; 
+            cursor: pointer; display: none; 
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="surprise-overlay">
+        <div class="gift-box">🎁</div>
+        <p>Bấm vào hộp quà đi...</p>
+    </div>
+
+    <div class="night-sky">
+        <div class="hanging-stars">
+            <div class="wire w-1"><div class="star-icon">★</div></div>
+            <div class="wire w-2"><div class="star-icon">★</div></div>
+            <div class="wire w-3"><div class="star-icon">★</div></div>
+            <div class="wire w-4"><div class="star-icon">★</div></div>
+            <div class="wire w-5"><div class="star-icon">★</div></div>
+        </div>
+
+        <div class="crescent-moon" id="moon-btn">
+            <span class="click-me" id="hint-text">Bấm vào đây nè... 👈</span>
+        </div>
+
+        <div class="message">
+            <h1 class="good-night">Good Night</h1>
+            <p id="wish-text"></p>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="assets/music/nangtho.mp3" type="audio/mpeg">
+    </audio>
+    <button id="music-btn">🎵 Bật nhạc</button>
+
+    <script>
+        const wishes = [
+            "Ngủ ngon nhé... ❤️",
+            "Chúc Diệp có những giấc mơ thật đẹp và bình yên ✨",
+            "Ngày hôm nay Diệp đã vất vả rồi, nghỉ ngơi thôi nào 🌙",
+            "Đắp chăn ấm và ngủ thật sâu nhé bạn nhỏ 🧸",
+        ];
+
+        const overlay = document.getElementById('surprise-overlay');
+        const moonBtn = document.getElementById('moon-btn');
+        const wishText = document.getElementById('wish-text');
+        const music = document.getElementById('bg-music');
+        const btn = document.getElementById('music-btn');
+        const hint = document.getElementById('hint-text');
+
+        function startStarRain() {
+            setInterval(() => {
+                const star = document.createElement('div');
+                star.classList.add('star-rain');
+                star.innerHTML = '★';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.fontSize = Math.random() * 10 + 10 + 'px';
+                star.style.animationDuration = Math.random() * 3 + 4 + 's';
+                document.body.appendChild(star);
+                setTimeout(() => star.remove(), 7000);
+            }, 400);
+        }
+
+        overlay.onclick = () => {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.querySelector('.message').style.opacity = '1';
+                wishText.innerText = wishes[0];
+                btn.style.display = 'block';
+                music.play();
+                startStarRain();
+            }, 1000);
+        };
+
+        moonBtn.onclick = () => {
+            if(hint) hint.style.display = 'none';
+            wishText.style.opacity = 0;
+            setTimeout(() => {
+                const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+                wishText.innerText = randomWish;
+                wishText.style.opacity = 1;
+            }, 300);
+        };
+
+        btn.onclick = () => {
+            if (music.paused) { music.play(); btn.innerText = "⏸ Tắt nhạc"; }
+            else { music.pause(); btn.innerText = "🎵 Bật nhạc"; }
+        };
+    </script>
+</body>
+</html>
